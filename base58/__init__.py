@@ -119,7 +119,17 @@ def b58decode(
     v = scrub_input(v)
 
     origlen = len(v)
-    v = v.lstrip(alphabet[0:1])
+    if autofix:
+        # Characters that are visually confused with the zero digit
+        # (``alphabet[0]``) decode to zero as well, so they also represent
+        # leading-zero bytes. Strip every zero-valued character, not just the
+        # canonical zero digit, to keep the leading-zero count correct.
+        decode_map = _get_base58_decode_map(alphabet, autofix=True)
+        zero_chars = bytes(
+            char for char, idx in decode_map.items() if idx == 0)
+    else:
+        zero_chars = alphabet[0:1]
+    v = v.lstrip(zero_chars)
     newlen = len(v)
 
     acc = b58decode_int(v, alphabet=alphabet, autofix=autofix)
