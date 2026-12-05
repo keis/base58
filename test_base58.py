@@ -47,6 +47,15 @@ def test_autofix_decode_bytes():
     assert_that(data, equal_to(b'hello world'))
 
 
+def test_autofix_leading_confusable_decode():
+    # Leading characters that autofix treats as the zero digit ('1') must be
+    # counted as leading-zero bytes, just like a literal leading '1'.
+    # '11StV1DL6CwTryKyV' decodes to b'\0\0hello world'; replacing the leading
+    # '1's with their confusables 'I' and 'l' must give the same result.
+    data = b58decode(b'IlStV1DL6CwTryKyV', autofix=True)
+    assert_that(data, equal_to(b'\0\0hello world'))
+
+
 def test_leadingz_decode():
     data = b58decode('11StV1DL6CwTryKyV')
     assert_that(data, equal_to(b'\0\0hello world'))
