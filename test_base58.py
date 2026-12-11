@@ -136,6 +136,14 @@ def test_large_integer():
     assert_that(b58encode_int(number), equal_to(BITCOIN_ALPHABET[1:]))
 
 
+@pytest.mark.parametrize("number", [-1, -58, -(58 ** 10)])
+def test_encode_int_negative(number):
+    # negative integers used to loop forever in b58encode_int
+    assert_that(
+        calling(b58encode_int).with_args(number),
+        raises(ValueError, "negative"))
+
+
 def test_invalid_input():
     data = 'xyz\b'   # backspace is not part of the bitcoin base58 alphabet
     assert_that(
