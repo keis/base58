@@ -38,6 +38,8 @@ def b58encode_int(
     """
     Encode an integer using Base58
     """
+    if i < 0:
+        raise ValueError("Cannot encode a negative integer")
     if not i and default_one:
         return alphabet[0:1]
     string = b""
