@@ -1,5 +1,16 @@
 ## Changelog
 
+### v2.2.0 / 2026-12-12
+- [#83](https://github.com/keis/base58/pull/83) Raise ValueError on negative integers in b58encode_int (@OnlineBunker)
+- [#82](https://github.com/keis/base58/pull/82) Raise ValueError on negative integers in b58encode_int (#82) (@OnlineBunker)
+- [#85](https://github.com/keis/base58/pull/85) ci: pin gh-action-pypi-publish to a release tag (@rahul05ranjan)
+- [#81](https://github.com/keis/base58/pull/81) Count leading zero-confusable characters when autofix is enabled (@amalsaidov)
+- [#80](https://github.com/keis/base58/pull/80) Preserve trailing space digits in custom alphabets (@OnlineBunker)
+- [#77](https://github.com/keis/base58/pull/77) Add test to verify short check input raises correct exception (@keis)
+- [#78](https://github.com/keis/base58/pull/78) Update python version used for CI jobs (@keis)
+- [#73](https://github.com/keis/base58/pull/73) Use int.to_bytes to speed up decoding (@malvidin)
+- [#72](https://github.com/keis/base58/pull/72) Update GitHub actions (@keis)
+
 ### v2.1.1 / 2021-10-30
 - [#67](https://github.com/keis/base58/pull/67) use github actions (@keis)
 - [#66](https://github.com/keis/base58/pull/66) Escape illegal special characters in error message (@hukkin)
@@ -50,9 +61,9 @@
 - [#21](https://github.com/keis/base58/pull/21) clearer padding (@fametrano)
 
 ### v0.2.5 / 2017-04-04
-- [#14](https://github.com/keis/base58/pull/14) Slight optimization, version increment (@gappleto97)
-- [#12](https://github.com/keis/base58/pull/12) Add integer support (#12) (@gappleto97)
-- [#10](https://github.com/keis/base58/pull/10) Add more test systems (@gappleto97)
+- [#14](https://github.com/keis/base58/pull/14) Slight optimization, version increment (@LivInTheLookingGlass)
+- [#12](https://github.com/keis/base58/pull/12) Add integer support (#12) (@LivInTheLookingGlass)
+- [#10](https://github.com/keis/base58/pull/10) Add more test systems (@LivInTheLookingGlass)
 
 ### v0.2.4 / 2016-10-28
 - [#8](https://github.com/keis/base58/pull/8) Package metadata (@keis)
