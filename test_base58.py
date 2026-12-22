@@ -201,3 +201,13 @@ def test_decode_still_ignores_trailing_whitespace(alphabet, suffix, as_text):
     encoded = b58encode(data, alphabet=alphabet) + suffix
     value = encoded.decode('ascii') if as_text else encoded
     assert b58decode(value, alphabet=alphabet) == data
+
+
+@pytest.mark.parametrize('alphabet', [b'', b'a', b'aab'])
+def test_degenerate_alphabet_rejected(alphabet):
+    # A one-character alphabet made b58encode loop forever, an empty one
+    # raised ZeroDivisionError, and duplicates cannot round-trip.
+    with pytest.raises(ValueError):
+        b58encode(b'hi', alphabet=alphabet)
+    with pytest.raises(ValueError):
+        b58decode(b'a', alphabet=alphabet)
