@@ -32,12 +32,20 @@ def scrub_input(v: Union[str, bytes]) -> bytes:
     return v
 
 
+def _validate_alphabet(alphabet: bytes) -> None:
+    if len(alphabet) < 2:
+        raise ValueError("Alphabet must contain at least two characters")
+    if len(set(alphabet)) != len(alphabet):
+        raise ValueError("Alphabet must not contain duplicate characters")
+
+
 def b58encode_int(
     i: int, default_one: bool = True, alphabet: bytes = BITCOIN_ALPHABET
 ) -> bytes:
     """
     Encode an integer using Base58
     """
+    _validate_alphabet(alphabet)
     if i < 0:
         raise ValueError("Cannot encode a negative integer")
     if not i and default_one:
@@ -91,6 +99,7 @@ def b58decode_int(
     """
     Decode a Base58 encoded string as an integer
     """
+    _validate_alphabet(alphabet)
     if b' ' not in alphabet:
         v = v.rstrip()
     v = scrub_input(v)
