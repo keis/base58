@@ -69,6 +69,11 @@ def b58encode(
 
 
 @lru_cache()
+def _get_rstrip_chars(alphabet: bytes) -> bytes:
+    return bytes(c for c in b' \t\n\r\v\f' if c not in alphabet)
+
+
+@lru_cache()
 def _get_base58_decode_map(alphabet: bytes,
                            autofix: bool) -> Mapping[int, int]:
     invmap = {char: index for index, char in enumerate(alphabet)}
@@ -91,9 +96,8 @@ def b58decode_int(
     """
     Decode a Base58 encoded string as an integer
     """
-    if b' ' not in alphabet:
-        v = v.rstrip()
     v = scrub_input(v)
+    v = v.rstrip(_get_rstrip_chars(alphabet))
 
     map = _get_base58_decode_map(alphabet, autofix=autofix)
 
@@ -116,9 +120,8 @@ def b58decode(
     """
     Decode a Base58 encoded string
     """
-    if b' ' not in alphabet:
-        v = v.rstrip()
     v = scrub_input(v)
+    v = v.rstrip(_get_rstrip_chars(alphabet))
 
     origlen = len(v)
     if autofix:

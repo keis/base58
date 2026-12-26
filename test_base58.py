@@ -201,3 +201,52 @@ def test_decode_still_ignores_trailing_whitespace(alphabet, suffix, as_text):
     encoded = b58encode(data, alphabet=alphabet) + suffix
     value = encoded.decode('ascii') if as_text else encoded
     assert b58decode(value, alphabet=alphabet) == data
+
+
+@pytest.mark.parametrize('suffix', [b'\n', b'\r\n', b'\t'])
+@pytest.mark.parametrize('as_text', [False, True])
+def test_decode_strips_non_alphabet_whitespace_with_space_alphabet(
+    suffix, as_text
+):
+    # BASE45_ALPHABET contains space (' '), so trailing space digits must be
+    # preserved while trailing newlines/tabs are still stripped.
+    data = b'$'
+    encoded = b58encode(data, alphabet=BASE45_ALPHABET)
+    assert encoded == b' '
+    raw = encoded + suffix
+    value = raw.decode('ascii') if as_text else raw
+    assert b58decode(value, alphabet=BASE45_ALPHABET) == data
+    assert b58decode_int(value, alphabet=BASE45_ALPHABET) == ord('$')
+
+    check_raw = b58encode_check(b'1', alphabet=BASE45_ALPHABET) + suffix
+    check_val = check_raw.decode('ascii') if as_text else check_raw
+    assert b58decode_check(check_val, alphabet=BASE45_ALPHABET) == b'1'
+
+
+@pytest.mark.parametrize('ws', [b'\t', b'\n', b'\r', b'\v', b'\f'])
+@pytest.mark.parametrize('as_text', [False, True])
+def test_decode_preserves_custom_whitespace_alphabet_digits(ws, as_text):
+    # Trailing whitespace bytes that belong to a custom alphabet are digits
+    # and must not be stripped, while non-alphabet whitespace (like ' ') is.
+    alphabet = b'0123456789' + ws
+    encoded = b58encode(b'\x0a', alphabet=alphabet)
+    assert encoded == ws
+    raw = encoded + b' '
+    value = raw.decode('ascii') if as_text else raw
+    assert b58decode(value, alphabet=alphabet) == b'\x0a'
+    assert b58decode_int(value, alphabet=alphabet) == 10
+
+    zero_alphabet = ws + b'0123456789'
+    z_raw = ws * 2 + b' '
+    z_val = z_raw.decode('ascii') if as_text else z_raw
+    assert b58decode(z_val, alphabet=zero_alphabet) == b'\x00\x00'
+
+
+@pytest.mark.parametrize('suffix', ['\x1c', '\u00a0'])
+def test_decode_rejects_non_ascii_or_control_trailing_chars_in_str(suffix):
+    # str.rstrip() strips Unicode whitespace and ASCII separators like '\x1c'
+    # that bytes.rstrip() rejects; str and bytes inputs must behave the same.
+    with pytest.raises(ValueError):
+        b58decode('StV1DL6CwTryKyV' + suffix)
+    with pytest.raises(ValueError):
+        b58decode_int('StV1DL6CwTryKyV' + suffix)
