@@ -1,6 +1,9 @@
 name: Publish
 on: push
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     name: Publish package
